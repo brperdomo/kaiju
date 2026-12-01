@@ -99,7 +99,7 @@ Rules run one at a time, and every run is written to the audit log (Automation â
 
 **Triggers:** `issue_created`, `issue_transitioned` (`from`, `to`), `field_value_changed` (`fields`), `comment_added`, `attachment_added`, `manual` (a button in the issue view's Automation menu), `incoming_webhook` (`POST /_mock/automation/webhook/{ruleId}` with `X-Automation-Webhook-Token`). All take optional `issueTypes`, and rules take an optional `project`.
 
-**Conditions:** `from_status`, `status`, `issue_type`, `field` (`op`: `= != > < >= <= in contains is_empty is_not_empty`), `subtasks` / `children` (`match`: `all | any | none`, `status: [...]`), `compare` (two smart-value strings), `jql`.
+**Conditions:** `from_status`, `status`, `issue_type`, `field` (`op`: `= != > < >= <= in contains is_empty is_not_empty`), `subtasks` / `children` (`match`: `all | any | none`, `status: [...]`, optional `jql` to check only the sub-tasks that match it, like the Related issues condition), `compare` (two smart-value strings), `jql`.
 
 **Actions:** `send_web_request` (`url`, `method`, `headers`, `body` as a string template or a JSON object whose strings are templates, `timeoutMs`), `edit_issue` (`fields` by name or ID), `transition_issue` (`to`: a status or transition name), `comment`, `create_issue`, `branch` (`on`: `subtasks | children | parent | jql`, with its own conditions and actions), `if` (`conditions`, `then`, `else`), `refetch`, `log`. Add `continueOnError` to any action.
 
@@ -131,7 +131,7 @@ Rules run one at a time, and every run is written to the audit log (Automation â
 | `{{var.NAME}}`, `{{secret.NAME}}`, `{{now}}`, `{{rule.name}}`, `{{initiator.displayName}}` | Context |
 | `{{#=}}{{issue.Story Points}} * 2{{/}}` | Arithmetic |
 
-Methods: `.plus(n) .minus(n) .multiply(n) .divide(n) .format("0.0") .asNumber .jsonEncode .asJsonString .urlEncode .toLowerCase .toUpperCase .trim .size .first .last .isEmpty .isNotEmpty .substring(a,b) .replace("a","b")`.
+Methods: `.plus(n) .minus(n) .multiply(n) .divide(n) .format("0.0") .asNumber .jsonEncode .asJsonString .urlEncode .toLowerCase .toUpperCase .trim .size .first .last .isEmpty .isNotEmpty .substring(a,b) .replace("a","b") .replaceAll("regex","b")`.
 
 </details>
 
