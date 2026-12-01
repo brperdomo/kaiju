@@ -228,7 +228,7 @@ export class Automation {
       case "status": return `Status in [${[].concat(c.in).join(", ")}]`;
       case "issue_type": return `Work type in [${[].concat(c.in).join(", ")}]`;
       case "field": return `${c.field} ${c.op || "="} ${c.value ?? ""}`.trim();
-      case "subtasks": case "children": return `${c.match || "all"} ${c.type} in [${[].concat(c.status).join(", ")}]`;
+      case "subtasks": case "children": return `${c.match || "all"} ${c.type}${c.jql ? ` matching ${c.jql}` : ""} in [${[].concat(c.status).join(", ")}]`;
       case "compare": return `Compare ${c.first} ${c.op || "equals"} ${c.second ?? ""}`;
       case "jql": return `JQL: ${c.jql}`;
       default: return c.type;
@@ -249,7 +249,9 @@ export class Automation {
         return compare(raw && typeof raw === "object" && "value" in raw ? raw.value : raw, c.op || "=", c.value);
       }
       case "subtasks": case "children": {
-        const list = c.type === "subtasks" ? s.subtasks(need().key) : s.children(need().key);
+        // Like Jira's Related issues condition: an optional JQL narrows which sub-tasks are checked.
+        let list = c.type === "subtasks" ? s.subtasks(need().key) : s.children(need().key);
+        if (c.jql) { const jql = this.render(c.jql, ctx); list = list.filter((x) => s.search(`key = ${x.key} AND (${jql})`).length > 0); }
         const hit = (x) => [].concat(c.status).includes(x.status);
         const m = c.match || "all";
         if (!list.length) return m === "none" || !!c.passWhenEmpty;

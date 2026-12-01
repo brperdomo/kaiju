@@ -5,7 +5,7 @@
 //   {{webResponse.status}}  {{webResponse.body.some.path}}  {{var.NAME}}  {{secret.NAME}}  {{now}}  {{baseUrl}}
 //   Methods: .plus(n) .minus(n) .multiply(n) .divide(n) .format("0") .asNumber .jsonEncode .asJsonString
 //            .urlEncode .toLowerCase .toUpperCase .trim .size .first .last .isEmpty .isNotEmpty
-//            .substring(a,b) .replace("a","b")
+//            .substring(a,b) .replace("a","b") .replaceAll("regex","b")
 //   Lists:   {{#issue.subtasks}}{{key}}{{^last}},{{/}}{{/}}
 //   Math:    {{#=}}{{issue.Revision}} - 1{{/}}
 //
@@ -63,6 +63,7 @@ const METHODS = {
   isNotEmpty: (v) => !(v == null || (Array.isArray(v) ? v.length === 0 : toStr(v) === "")),
   substring: (v, a, b) => toStr(v).substring(Number(a), b === undefined ? undefined : Number(b)),
   replace: (v, a, b) => toStr(v).split(String(a)).join(String(b ?? "")),
+  replaceAll: (v, re, b) => toStr(v).replace(new RegExp(String(re), "g"), String(b ?? "")),
 };
 
 // Split "a.b(1,'x.y').c" on top-level dots.
